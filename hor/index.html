@@ -117,11 +117,37 @@
   #playerActions button { padding:7px; }
   #playerActions { position:sticky; top:0; z-index:1; background:var(--card); padding:3px; }
   @media(max-height:650px){ #recordings[open] { display:block; } #songs {max-height:42dvh;} }
+  #ed { padding-inline:max(12px,calc((100vw - 760px)/2)); }
+  #ed.voice .trimOnly, #ed [hidden], #edMsg:empty { display:none; }
+  #ed .row { margin:8px 0; }
+  #ed button { padding:8px; font-size:16px; }
+  #edWave { height:clamp(110px,18dvh,210px); }
+  #edTimes { display:grid; grid-template-columns:1fr 1fr 1fr; gap:5px; align-items:center; text-align:center; margin:9px 0; }
+  #edTimes b { display:block; font-size:clamp(15px,3vw,22px); font-variant-numeric:tabular-nums; }
+  #goIn,#edA { background:#e2efd9; color:#315733; }
+  #goOut,#edB { background:#fae3d8; color:#94422b; }
+  #ed .edOverview { position:relative; border-radius:10px; background:#fffdf8; overflow:hidden; }
+  #edAll { display:block; width:100%; height:64px; touch-action:none; }
+  #edView,#edCursor { pointer-events:none; position:absolute; inset-block:0; }
+  #edView { background:#53799b18; border:2px solid #53799b; }
+  #edCursor { border-left:2px solid #c33; }
+  .edNav { display:grid; grid-template-columns:auto auto 1fr auto auto; gap:6px; margin-top:8px; }
+  #ed .edNav button { min-width:40px; }
+  #ed .edFades label { display:flex; flex:1; align-items:center; justify-content:space-between; gap:4px; font-size:15px; }
+  #ed .edFades select { flex:0 1 auto; padding:6px; }
+  #edT { font-variant-numeric:tabular-nums; }
+  @media(max-width:480px) {
+    #ed .edNav { gap:3px; }
+    #ed button,#edTimes span { font-size:14px; padding:5px; }
+    #ed .edFades label { flex-direction:column; }
+    #ed .edFades select { width:100%; }
+    #ed #edPlay { line-height:1.15; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <h1>🎤 Сама себе хор <span class="ver" title="29.12.2026">в. 4.2</span></h1>
+  <h1>🎤 Сама себе хор <span class="ver" title="29.12.2026">в. 4.3</span></h1>
   <div class="hint">🎧 Обязательно в <b>проводных</b> наушниках, иначе в запись попадут прошлые голоса.</div>
 
   <div id="stageWrap"><canvas id="stage" width="1080" height="1080"></canvas>
@@ -316,7 +342,7 @@
         <li>Кадр вручную — ⬚ у голоса: видно всё видео, жёлтая рамка — то, что попадёт в окно. Рамку двигать пальцем,
           двумя пальцами — больше/меньше (только пропорционально), «✓ Готово». Под замком 🔒 — сначала открыть замок.</li>
         <li>Громкость голосов подтягивается сама до нормальной, ползунок «громкость» — подправить поверх.</li>
-        <li>«🎬 Сохранить видео» — песня проиграется целиком, экран не выключать. «📱 На телефон» сохраняет оригинал. Первый раз выберите «Песни матушки Натальи» во внутренней памяти и разрешите запись. После настройки Syncthing передаст файл на телефон. «📁 Папка с записями» открывает видео и MP3. Для звука из проекта нажмите «Сохранить MP3», из видео — «MP3». Выберите «В папку песен», «Скачать» или «Отправить». Качество в настройках — 192 или 320 кбит/с. Первое создание MP3 требует интернета для загрузки <a href="https://www.npmjs.com/package/@breezystack/lamejs/v/1.2.7" target="_blank" rel="noopener">LAME (LGPL-3.0)</a>. Записи обрабатываются на устройстве. Нажмите «Смотреть», «Переименовать» или «Поделиться». «Сжать» готовит копию из выбранной записи. Для большого файла выберите сжатие или Галерею. Удаление из папки может передаться через Syncthing на телефон и компьютер. «?» объясняет кнопки. Если выбора нет, скачайте видео и перенесите в папку вручную. Для мессенджера — «📤 Отправить». В Chrome на Android для видео больше 50 МБ нажмите «Сжать и отправить», дождитесь повторной сборки из текущего проекта и нажмите «Отправить» у копии.</li>
+        <li>«🎬 Сохранить видео» — проиграется выбранный участок, экран не выключать. «📱 На телефон» сохраняет оригинал. Первый раз выберите «Песни матушки Натальи» во внутренней памяти и разрешите запись. После настройки Syncthing передаст файл на телефон. «📁 Папка с записями» открывает видео и MP3. Для звука из проекта нажмите «Сохранить MP3», из видео — «MP3». Выберите «В папку песен», «Скачать» или «Отправить». Качество в настройках — 192 или 320 кбит/с. Первое создание MP3 требует интернета для загрузки <a href="https://www.npmjs.com/package/@breezystack/lamejs/v/1.2.7" target="_blank" rel="noopener">LAME (LGPL-3.0)</a>. Записи обрабатываются на устройстве. Нажмите «Смотреть», «Переименовать» или «Поделиться». «Сжать» готовит копию из выбранной записи. Для большого файла выберите сжатие или Галерею. Удаление из папки может передаться через Syncthing на телефон и компьютер. «?» объясняет кнопки. Если выбора нет, скачайте видео и перенесите в папку вручную. Для мессенджера — «📤 Отправить». В Chrome на Android для видео больше 50 МБ нажмите «Сжать и отправить», дождитесь повторной сборки из текущего проекта и нажмите «Отправить» у копии.</li>
         <li>Видео из этой программы с другого телефона (например, песня одним голосом) — ⚙️ Настройки → «Минусовка или готовое видео»:
           добавится голосом с картинкой, под него можно записать второй голос.</li>
         <li>🎬 у голоса — видео только этого голоса (одно окно во весь кадр, звук только его). Несколько по отдельности — ⚙️ Настройки: галочками отметить, какие.</li>
@@ -329,14 +355,34 @@
 </main>
 <!-- Ножницы: отдельный экран с крупной волной. Палец — двигать, два пальца — увеличить, метки — кнопками по красной линии -->
 <div id="ed" hidden>
-  <div class="edTop"><b id="edTitle"></b><button id="edClose" class="tiny" title="Закрыть">✕</button></div>
-  <div class="hint" id="edHint"></div>
-  <canvas id="edWave"></canvas>
-  <div class="edZoom"><button id="edOut" class="tiny" title="уменьшить">−</button><span id="edT"></span><button id="edIn" class="tiny" title="увеличить">+</button></div>
-  <div class="row"><button id="edPlay" class="go">▶ Слушать отсюда</button><button id="edSolo">▶ Только этот голос</button><button id="edStop" class="tiny">■</button></div>
+  <div class="edTop"><b id="edTitle"></b><button id="edHelp" class="tiny" title="Подсказка" aria-expanded="false">?</button><button id="edClose" class="tiny" title="Закрыть">✕</button></div>
+  <div class="hint" id="edHint" hidden></div>
+  <div class="trimOnly" id="edTimes">
+    <button id="goIn" title="Перейти к выбранному началу">Начало <b></b></button>
+    <span>Останется <b></b></span>
+    <button id="goOut" title="Перейти к выбранному концу">Конец <b></b></button>
+  </div>
+  <div class="edOverview">
+    <canvas id="edAll" aria-label="Вся песня. Коснитесь для перехода"></canvas>
+    <div id="edView"></div><div id="edCursor"></div>
+  </div>
+  <div class="hint" id="overviewHelp">Вся песня · коснитесь для перехода</div>
+  <canvas id="edWave" aria-label="Фрагмент под красной линией"></canvas>
+  <div class="edZoom"><button id="edOut" class="tiny" title="Уменьшить">−</button><span id="edT"></span><button id="edIn" class="tiny" title="Увеличить">+</button></div>
+  <div class="edNav">
+    <button id="edFirst" aria-label="В начало записи">⏮</button><button data-jump="-5">−5 с</button>
+    <button id="edPlay" class="go">▶ Слушать отсюда</button>
+    <button data-jump="5">+5 с</button><button id="edLast" aria-label="В конец записи">⏭</button>
+  </div>
+  <div class="row"><button data-jump="-0.1">−0,1 с</button><button id="edSolo">▶ Только этот голос</button><button data-jump="0.1">+0,1 с</button></div>
   <div class="row"><button id="edA"></button><button id="edB"></button></div>
-  <div id="edMsg"></div>
-  <div class="row"><button id="edReset"></button></div>
+  <div id="edMsg" role="status"></div>
+  <div class="trimOnly">
+    <div class="row"><button id="edHead">▶ Первые 5 с</button><button id="edTail">▶ Последние 5 с</button></div>
+    <div class="row edFades"><label>Плавный вход <select id="fadeIn"></select></label><label>Затухание <select id="fadeOut"></select></label></div>
+    <div class="row"><button class="peek" id="edResult">▶ Прослушать результат</button></div>
+  </div>
+  <div class="row"><button class="trimOnly" id="edUndo">↶ Отменить</button><button id="edReset"></button><button class="go" id="edDone">Готово</button></div>
   <div class="row"><button id="edSong">✂ Обрезать всю песню (начало и конец)</button></div>
 </div>
 <!-- Кадр вручную: всё видео голоса, жёлтая рамка — то, что попадёт в окно. Рамку двигать пальцем, двумя пальцами — размер -->
@@ -483,20 +529,40 @@ function songLength() {
 // ---------- воспроизведение ----------
 let play = null;   // {t0, from, pick, srcs}
 // Все включённые голоса (или только pick) с места from секунд; metro — метроном в наушники
-function startTracks(t0, from = 0, pick = () => true, metro = false) {
-  const c = ac(), srcs = scheduleVoices(c,master,t0,from,pick);
-  if (metro && $('#metOn').checked) srcs.push(startMetronome(t0, from));
-  play = { t0, from, pick, srcs };
+function startTracks(t0, from = 0, pick = () => true, metro = false, end = Infinity, trim = null) {
+  const c = ac(), srcs = scheduleVoices(c,master,t0,from,pick,end,trim);
+  if (metro && $('#metOn').checked) {
+    const click = startMetronome(t0, from);
+    if (Number.isFinite(end)) click.stop(t0 + end - from);
+    srcs.push(click);
+  }
+  play = { t0, from, pick, srcs, end };
 }
-function scheduleVoices(c,output,t0,from,pick) {
+// Общая огибающая звучит одинаково при проверке краёв и в обоих форматах.
+function fadedOutput(c, output, t0, from, trim) {
+  if (!trim || !(trim[2] || trim[3])) return output;
+  const [a,b,fi,fo] = trim, k = Math.min(1,(b-a)/(fi+fo));
+  const up = fi*k, down = fo*k, node = c.createGain(), gain = node.gain;
+  node.connect(output);
+  gain.setValueAtTime(Math.max(0, Math.min(1,up ? (from-a)/up : 1,down ? (b-from)/down : 1)),t0);
+  if (a+up > from) gain.linearRampToValueAtTime(1,t0+a+up-from);
+  if (down) {
+    if (b-down > from) gain.setValueAtTime(1,t0+b-down-from);
+    gain.linearRampToValueAtTime(0,t0+b-from);
+  }
+  return node;
+}
+function scheduleVoices(c,output,t0,from,pick,end=Infinity,trim=null) {
+  output = fadedOutput(c,output,t0,from,trim);
   const srcs = [];
   for (const t of tracks) {
     if (!heard(t) || !pick(t)) continue;
     const pos = offsetOf(t) + from;
-    if (pos >= t.buffer.duration) continue;
+    if (pos >= t.buffer.duration || pos + (end-from) <= 0) continue;
     const g = c.createGain(); g.connect(output); applyMutes(g.gain, t, t0, from);
     const s = c.createBufferSource(); s.buffer = t.buffer; s.connect(g);
-    if (pos >= 0) s.start(t0, pos); else s.start(t0 - pos, 0);
+    s.start(t0 + Math.max(0,-pos), Math.max(0,pos));
+    if (Number.isFinite(end)) s.stop(t0 + (end-from));
     srcs.push(s);
   }
   return srcs;
@@ -523,19 +589,26 @@ function addMute(t, a, b) {
 }
 
 // ✂ Обрезка песни: слушать и сохранять только от songIn до songOut (0 — без обрезки). Записи не меняются.
-let songIn = 0, songOut = 0;
+let songIn = 0, songOut = 0, fadeStart = 0, fadeEnd = 0;
+const fadeOptions = [0,0.5,1,2,3];
 function range() {
-  const len = songLength(), a = Math.min(songIn, len), b = songOut > a ? Math.min(songOut, len) : len;
-  return [a, b];
+  const len = songLength(), a = songIn < len ? songIn : 0;
+  return [a, songOut > a ? Math.min(songOut,len) : len];
 }
-function setTrim(a, b) {
-  songIn = Math.max(0, a); songOut = b > songIn ? b : 0;
-  try { localStorage.setItem('choir.trim', JSON.stringify([songIn, songOut])); } catch (e) {}
+function songTrim() { return [...range(),fadeStart,fadeEnd]; }
+function setTrim(a,b,fi=0,fo=0) {
+  songIn = Number.isFinite(a) ? Math.max(0,a) : 0;
+  songOut = Number.isFinite(b) && b > songIn ? b : 0;
+  fadeStart = fadeOptions.includes(fi) ? fi : 0;
+  fadeEnd = fadeOptions.includes(fo) ? fo : 0;
+  try { localStorage.setItem('choir.trim', JSON.stringify([songIn,songOut,fadeStart,fadeEnd])); } catch {}
   showTrim();
 }
 function showTrim() {
-  const [a, b] = range(), cut = songIn > 0 || songOut > 0;
-  $('#trimV').textContent = cut ? `✂ Песня обрезана: ${mmss(a)} – ${mmss(b)} (слушать и видео — только этот кусок)` : '';
+  const [a,b] = range();
+  $('#trimV').textContent = a || songOut || fadeStart || fadeEnd
+    ? '✂ ' + mmssd(a) + ' – ' + mmssd(b) + ' · останется ' + mmssd(b-a) +
+      (fadeStart ? ' · вход '+fadeStart+' с':'') + (fadeEnd ? ' · затухание '+fadeEnd+' с':'') : '';
 }
 
 // Щелчки такта (первая доля выше) одним зацикленным кусочком — точно по времени.
@@ -559,7 +632,12 @@ async function warmVideos(list, from) {
   await Promise.all(list.map(async t => {
     const v = t.video; if (!v) return;
     const at = Math.max(0, Math.min(t.buffer.duration - 0.05, from + offsetOf(t)));
+    const frameReady = v.requestVideoFrameCallback && new Promise(resolve => {
+      const token=v.requestVideoFrameCallback(()=>{clearTimeout(timer);resolve();});
+      const timer=setTimeout(()=>{v.cancelVideoFrameCallback(token);resolve();},250);
+    });
     await seekTo(v, at);
+    if (frameReady) await frameReady;
     if (v.readyState < 2) {
       try { await v.play(); } catch (e) {}
       await new Promise(r => { const t0 = Date.now(), w = () => v.readyState >= 2 || Date.now() - t0 > 3000 ? r() : setTimeout(w, 50); w(); });
@@ -677,14 +755,17 @@ function drawGuide(T, k) {
 function draw() {
   let T = null;
   if (play) {
-    T = ac().currentTime - play.t0 + play.from;
-    syncVideos(T);
+    T = Math.max(play.from, ac().currentTime - play.t0 + play.from);
+    if (state === 'export' && (T>=play.end || ac().currentTime<play.t0)) return;
+    T = Math.min(T,play.end);
+    if (ac().currentTime>=play.t0 && T<play.end) syncVideos(T);
     if (state === 'play' && T >= 0) { $('#pos').value = T; $('#posV').textContent = mmss(T); drawWaves(T); }
   }
-  if (ed.open) { if (state === 'play' && T !== null) ed.T = Math.max(0, T); drawEd(); }   // экран ножниц едет за песней
+  if (ed.open) { if (state === 'play' && T !== null) { ed.T = limitEd(T); drawEd(); } return; }   // экран ножниц едет за песней
   if (state === 'countdown') T = -countdown;   // во время 3-2-1 уже видно первое вступление
-  g.fillStyle = '#2b2520'; g.fillRect(0, 0, W, H);
   const shown = tracks.filter(t => t.video && t.on && t !== replacing && (!exportPick || exportPick(t)));
+  if (state === 'export' && play && shown.some(t => t.video.seeking || t.video.readyState<2)) return;
+  g.fillStyle = '#2b2520'; g.fillRect(0, 0, W, H);
   const vids = shown.map(t => t.video);
   const showLive = cam && state !== 'export' && state !== 'play' && vids.length < MAX_TRACKS;
   const all = showLive ? [...vids, $('#live')] : vids;
@@ -724,7 +805,7 @@ function draw() {
 // ---------- интерфейс ----------
 function msg(t) { $('#msg').textContent = $('#edMsg').textContent = t || ''; }   // и на экране ножниц
 function busy(b) {
-  for (const id of ['#bRec', '#bCam', '#bExportEach', '#bPlay', '#bExport', '#bMp3', '#mp3rate', '#bCal', '#bClear', '#fMinus', '#fmt', '#pos', '#bSaveProj', '#bSaveProj2', '#bLoadProj', '#bFaces', '#lay', '#rowH', '#q']) $(id).disabled = b;
+  for (const id of ['#bRec', '#bCam', '#bExportEach', '#bPlay', '#bTrim', '#bExport', '#bMp3', '#mp3rate', '#bCal', '#bClear', '#fMinus', '#fmt', '#pos', '#bSaveProj', '#bSaveProj2', '#bLoadProj', '#bFaces', '#lay', '#rowH', '#q']) $(id).disabled = b;
   $('#bStop').disabled = !b;
   $('#fPlay').disabled = b; $('#fStop').disabled = !b;
   stageTouch();
@@ -912,7 +993,11 @@ function recordStream(stream, mime, bps, lead, onPlay, stopAfter) {
     // начинаем и без onstart (не пишется — будет «пустая запись»). Иначе ждём ещё: большой кадр кодировщик готовит долго.
     guard = setTimeout(() => rec.state === 'recording' ? started()
                               : guard = setTimeout(() => end(new Error('запись не запустилась')), 5000), 2000);
-    try { rec.start(1000); } catch (e) { end(e); }
+    try {
+      rec.start(1000);
+      // При сборке поток уже прогрет. onstart может прийти лишь с первым блоком и оставить тишину в начале.
+      if (state==='export' && rec.state==='recording') started();
+    } catch (e) { end(e); }
   });
 }
 let stopNow = null;
@@ -1063,16 +1148,24 @@ $('#bStop').onclick = () => {
 };
 
 // Слушать с места ползунка «с места»: всё или только pick
-function listen(pick, label, free) {
+function listen(pick, label) {
   if (!songLength()) return msg('Пока нечего слушать.');
-  // free — из экрана ножниц: слушать и за краями обрезки, до конца песни
-  const [a, b] = free ? [0, songLength()] : range();
+  const trim = songTrim(), [a,b] = trim;
   let from = +$('#pos').value || 0;
-  if (from < a || from >= b - 0.5) from = a;
+  if (from<a || from>=b-0.01) from=a;
+  playSegment(from,b,pick,label,trim,true);
+}
+function playSegment(from,end,pick,label,trim,metro=false) {
+  if (end<=from || state!=='idle') return;
   const c = ac(); busy(true); state = 'play'; msg(label);
-  startTracks(c.currentTime + 0.1, from, pick, true);
+  startTracks(c.currentTime+0.06,from,pick,metro,end,trim);
   const my = play;
-  setTimeout(() => { if (play === my) endPlay(!free); }, (b - from + 0.3) * 1000);
+  setTimeout(() => {
+    if (play !== my) return;
+    if (ed.open) { ed.T=end; ed.resume=null; }
+    endPlay(!ed.open);
+    if (ed.open) drawEd();
+  }, (end-from+0.09)*1000);
 }
 function endPlay(toStart) {
   stopTracks(); state = 'idle'; busy(false); msg('');
@@ -1190,12 +1283,13 @@ function latin(s) {
 let exportPick = null, exportStopped = false;   // при сохранении одного голоса — только он и в кадре, и в звуке
 // pick — какие голоса (null — все включённые), box — куда положить ссылку, tag — к имени файла, label — для сообщений
 async function exportVideo(pick, box, tag, label, small = false) {
-  const [from, to] = range(), len = to - from;   // с обрезкой ✂ — только кусок песни
+  const trim = songTrim(), [from,to] = trim, len = to-from;   // с обрезкой ✂ — только кусок песни
+  if (len<=0) { msg('Выберите непустой участок.'); return false; }
   const c = ac(); busy(true); state = 'export'; keepAwake(true);
   exportPick = pick; exportStopped = false; const lay = $('#lay').value; if (pick) $('#lay').value = 'grid';   // один голос — во весь кадр
-  msg(`Собираю видео${label} — песня проиграется целиком (${Math.ceil(len)} с). Не выключайте экран.`);
+  msg(`Собираю видео${label} — сохраняю участок длиной ${mmssd(len)}. Не выключайте экран.`);
   clearOutput(box);
-  await warmVideos(tracks.filter(t => t.video && heard(t) && (!pick || pick(t))), from);
+  const visibleTracks = tracks.filter(t => t.video && heard(t) && (!pick || pick(t)));
   const dest = c.createMediaStreamDestination(); limiter.connect(dest);
   // Песня начнётся только после старта записи, а планшет не стартует запись, пока звук пустой. Неслышный «фон»
   // (−80 дБ) с первой секунды разрывает этот круг.
@@ -1215,9 +1309,11 @@ async function exportVideo(pick, box, tag, label, small = false) {
   let res = null, why = '', size = '';
   for (const [m, k] of tries) {
     W = Math.round(FW * k / 2) * 2; H = Math.round(FH * k / 2) * 2; $('#stage').width = W; $('#stage').height = H;
+    await warmVideos(visibleTracks,from);
+    draw();
     const out = new MediaStream([...$('#stage').captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
     draw();   // первый кадр уже на холсте до старта записи
-    try { res = await recordStream(out, m, Math.round(small ? 8e6 * k * k : Math.max(2e6, 8e6 * k * k)), 0.15, t0 => startTracks(t0, from, pick || undefined), len + 0.45); size = `${W}×${H}`; }
+    try { res = await recordStream(out, m, Math.round(small ? 8e6 * k * k : Math.max(2e6, 8e6 * k * k)), 0.04, t0 => startTracks(t0,from,pick || undefined,false,to,trim), len + 0.085); size = `${W}×${H}`; }
     catch (e) { why += `${m.split(';')[0]} ${W}×${H}: ${e.message}. `; msg('Пробую по-другому…'); }
     out.getVideoTracks().forEach(t => t.stop()); stopTracks();
     if (res || state !== 'export') break;
@@ -1382,7 +1478,7 @@ async function renderSongAudio(file) {
   if (to<=from) throw Error('Включите хотя бы один голос.');
   const offline = new OfflineAudioContext(2,Math.ceil((to-from)*48000),48000);
   const mix = setupMix(offline);
-  scheduleVoices(offline,mix.master,0,from,()=>true);
+  scheduleVoices(offline,mix.master,0,from,()=>true,to,songTrim());
   return offline.startRendering();
 }
 let encoding = false;
@@ -1779,7 +1875,7 @@ const PROJ_MAGIC = 'HORPROJ1\n';
 function saveProject(box, where) {
   if (!tracks.length) return msg('Пока нечего сохранять.');
   const head = JSON.stringify({
-    app: 'hor', v: 2, lat: getLat(), trim: [songIn, songOut], lay: $('#lay').value, rowH: +$('#rowH').value, fmt: $('#fmt').value, title: $('#title').value, notes: $('#notes').value,
+    app: 'hor', v: 2, lat: getLat(), trim: [songIn,songOut,fadeStart,fadeEnd], lay: $('#lay').value, rowH: +$('#rowH').value, fmt: $('#fmt').value, title: $('#title').value, notes: $('#notes').value,
     bpm: +$('#bpm').value, tracks: tracks.map(t => ({ id: t.id, kind: t.kind, name: t.name, base: t.base, fine: t.fine,
                                                       vol: t.vol, on: t.on, locked: !!t.locked, pre: t.pre, mutes: t.mutes, frame: t.frame, face: t.face, frameAuto: !!t.frameAuto, plain: !!t.plain, type: t.blob.type, size: t.blob.size })),
   });
@@ -2007,37 +2103,175 @@ function fitFaces() {
 // ---------- ✂ экран ножниц: крупная волна, красная линия посередине ----------
 // mode 'voice' — тишина на участке голоса t; 'song' — начало и конец всей песни.
 // T — песенное время под красной линией, span — сколько секунд видно на экране, mark — начало тишины, ждёт конца.
-const ed = { open: false, mode: 'voice', t: null, T: 0, span: 4, mark: null };
-function openEd(mode, t) {
-  if (mode === 'song' && !songLength()) return msg('Пока нечего обрезать.');
-  Object.assign(ed, { open: true, mode, t, T: +$('#pos').value || 0, span: 4, mark: null });
-  const v = mode === 'voice';
-  $('#edTitle').textContent = v ? `✂ Тишина в «${t.name}»` : '✂ Обрезать песню';
-  $('#edHint').innerHTML = v
-    ? 'Волну двигайте пальцем, <b>двумя пальцами — увеличить</b> (или −/+). Красную линию — на начало лишнего → «Тишина отсюда», ' +
-      'потом на конец → «…досюда». Можно прямо во время прослушивания. Нажать на серое — вернуть звук. Запись не сдвигается.'
-    : 'Красную линию — туда, где песня должна начаться → «Начало здесь», так же конец. Слушать и видео — только между ними, ' +
-      'записи не портятся. Волну двигайте пальцем, двумя пальцами — увеличить.';
-  $('#edSolo').hidden = $('#edSong').hidden = !v;
-  $('#edA').textContent = v ? '✂ Тишина отсюда' : '⟦ Начало здесь';
-  $('#edB').textContent = v ? '…досюда' : 'Конец здесь ⟧';
-  $('#edReset').textContent = v ? 'Вернуть звук везде у этого голоса' : 'Без обрезки (вся песня)';
-  $('#ed').hidden = false; document.body.style.overflow = 'hidden';
-  fitEd();
+const ed = {open:false};
+const limitEd = t => Math.max(0,Math.min(ed.len,t));
+const mmssd = s => {
+  const ticks = Math.round(Math.max(0,s)*10);
+  return mmss(ticks/10)+'.'+ticks%10;
+};
+for (const id of ['#fadeIn','#fadeOut']) {
+  for (const n of fadeOptions) $(id).add(new Option(n ? String(n).replace('.',',')+' с' : 'Нет',String(n)));
+  $(id).onchange = () => updateTrim([...ed.trim.slice(0,2),+$('#fadeIn').value,+$('#fadeOut').value]);
 }
+function openEd(mode,t) {
+  if (state==='play') endPlay(false);
+  if (state!=='idle') return;
+  const voice = mode==='voice', len = voice ? Math.max(songLength(),t.buffer.duration-offsetOf(t)) : songLength();
+  if (!(len>0)) return msg('Пока нечего обрезать.');
+  Object.assign(ed,{open:true,mode,t,len,T:Math.min(len,+$('#pos').value||0),span:Math.min(len,4),
+    trim:songTrim(),past:[],mark:null,resume:null,drag:null});
+  const panel=$('#ed');
+  panel.classList.toggle('voice',voice);
+  $('#edTitle').textContent = voice ? '✂ Тишина в «'+t.name+'»' : '✂ Обрезать песню';
+  $('#edHint').textContent = voice
+    ? 'Отметьте начало и конец тишины. Касание серого участка вернёт звук. Изменения голоса сохраняются сразу.'
+    : 'Верхняя волна — вся песня. Передвиньте зелёную и оранжевую границы или поставьте метки по красной линии. На большой волне два пальца меняют масштаб. «Слушать отсюда» играет исходник, «Прослушать результат» — выбранный кусок. Кнопки ⏮ и ⏭ переходят к краям записи. Нажмите на время начала или конца, чтобы перейти к метке. Повторное нажатие на зелёную кнопку ставит песню на паузу. «Готово» применяет обрезку к видео и MP3. Крестик отменяет изменения.';
+  $('#edHint').hidden=true; $('#edHelp').setAttribute('aria-expanded','false');
+  $('#edSolo').hidden=$('#edSong').hidden=!voice;
+  $('#edA').textContent=voice?'✂ Тишина отсюда':'⟦ Начало здесь';
+  $('#edB').textContent=voice?'…досюда':'Конец здесь ⟧';
+  $('#edReset').textContent=voice?'Вернуть звук везде':'Без обрезки';
+  $('#edClose').title=voice?'Закрыть':'Выйти без сохранения';
+  $('#overviewHelp').textContent=voice?'Вся запись · коснитесь для перехода':'Вся песня · коснитесь для перехода или двигайте границы';
+  panel.hidden=false; panel.scrollTop=0; document.body.style.overflow='hidden';
+  msg(''); fitEd();
+}
+$('#edHelp').onclick=()=>{
+  $('#edHint').hidden=!$('#edHint').hidden;
+  $('#edHelp').setAttribute('aria-expanded',String(!$('#edHint').hidden));
+};
+function closeEditor(apply) {
+  haltEd();
+  if (apply && ed.mode==='song') {
+    const [a,b,fi,fo]=ed.trim;
+    setTrim(a,b===ed.len?0:b,fi,fo);
+    ed.T=a;
+  }
+  ed.open=false; ed.t=null; ed.overview=null;
+  $('#ed').hidden=true; document.body.style.overflow='';
+  setPos(ed.T); renderList(); msg('');
+}
+$('#edClose').onclick=()=>closeEditor(false);
+$('#edDone').onclick=()=>closeEditor(true);
 function fitEd() {
-  const cv = $('#edWave'), r = window.devicePixelRatio || 1;
-  cv.width = Math.round(cv.clientWidth * r); cv.height = Math.round(cv.clientHeight * r);
+  const ratio=Math.min(2,window.devicePixelRatio||1);
+  for (const cv of [$('#edWave'),$('#edAll')]) {
+    cv.width=Math.round(cv.clientWidth*ratio); cv.height=Math.round(cv.clientHeight*ratio);
+  }
+  // Максимум по каждому столбцу, чтобы короткий звук не потерялся на длинной записи.
+  const w=$('#edAll').width;
+  ed.overview=new Float32Array(w);
+  for (const t of ed.mode==='voice'?[ed.t]:tracks.filter(heard)) {
+    const p=peaksOf(t), off=offsetOf(t);
+    for(let i=0;i<p.length;i++){
+      const j=Math.floor((i*PEAK_STEP-off)*w/ed.len);
+      if(j>=0 && j<w) ed.overview[j]=Math.max(ed.overview[j],p[i]);
+    }
+  }
+  drawOverview();drawEd();
+}
+function drawOverview() {
+  const cv=$('#edAll'), x=cv.getContext('2d'), w=cv.width,h=cv.height;
+  x.clearRect(0,0,w,h);x.fillStyle='#648459';
+  ed.overview.forEach((v,i)=>x.fillRect(i,(1-v)*h/2,1,Math.max(1,v*h)));
+  if(ed.mode==='voice') return;
+  const [a,b,fi,fo]=ed.trim, start=w*a/ed.len,end=w*b/ed.len;
+  x.fillStyle='#756f685e'; x.fillRect(0,0,start,h);x.fillRect(end,0,w-end,h);
+  for(const [pos,color,side] of [[start,'#326331',1],[end,'#ad4b2e',-1]]){
+    x.fillStyle="#fff"; x.fillRect(pos-side*2,0,side*8,h);
+    x.fillRect(pos-side*2,0,side*(h*.31+4),h*.46+2);
+    x.fillStyle=color; x.fillRect(pos,0,side*4,h);
+    x.fillRect(pos,0,side*h*.31,h*.46);
+  }
+  $('#goIn b').textContent=mmssd(a); $('#goOut b').textContent=mmssd(b);
+  $('#edTimes span b').textContent=mmssd(b-a);
+  $('#fadeIn').value=fi; $('#fadeOut').value=fo; $('#edUndo').disabled=!ed.past.length;
+}
+function rememberTrim(old) {
+  ed.past.push(old); if(ed.past.length>40) ed.past.shift();
+}
+function updateTrim(next,remember=true) {
+  haltEd();
+  const [a,b,fi,fo]=next;
+  if (a<0 || b>ed.len || b-a<Math.min(.03,ed.len)-1e-8) return msg('Начало должно быть раньше конца. Метки не изменены.');
+  if (remember && next.some((v,i)=>v!==ed.trim[i])) rememberTrim(ed.trim);
+  ed.trim=next;
+  msg(fi+fo>b-a?'На коротком участке плавные края будут пропорционально короче.':'');
+  drawOverview();drawEd();
+}
+function boundary(index,time,remember=true) {
+  const next=ed.trim.slice(); next[index]=limitEd(time); updateTrim(next,remember);
+}
+function haltEd(keep=false) {
+  if (state==='play') {
+    ed.T=limitEd(Math.min(play.end,play.from+Math.max(0,ac().currentTime-play.t0)));
+    endPlay(false);
+  }
+  if(!keep) ed.resume=null;
+}
+function seekEd(t) {
+  haltEd();ed.T=limitEd(t);msg('');drawEd();
+}
+function playEd(kind) {
+  const [a,b]=ed.trim;
+  if (state==='play') {
+    const pause=kind==='raw' || kind===ed.resume.kind;
+    haltEd(pause);
+    if(pause) {drawEd();return;}
+  }
+  const resume=kind==='raw' && ed.resume && ed.T<ed.resume.end;
+  if(resume) kind=ed.resume.kind;
+  const result=['head','tail','result'].includes(kind);
+  const end=kind==='head'?Math.min(a+5,b):result?b:ed.len;
+  let from=resume?ed.T:kind==='tail'?Math.max(a,b-5):result?a:ed.T;
+  if (from>=end) from=result?a:0;
+  if(kind==='solo' && !heard(ed.t)) return msg('Сначала включите этот голос.');
+  ed.T=from;ed.resume={kind,end};
+  playSegment(from,end,kind==='solo'?x=>x===ed.t:undefined,result?'Слушаем обрезку':'Слушаем исходник',result?ed.trim:null);
   drawEd();
 }
-$('#edClose').onclick = () => {
-  if (state === 'play') endPlay(false);
-  ed.open = false; $('#ed').hidden = true; document.body.style.overflow = '';
-  setPos(ed.T); renderList();
-};
-function mmssd(s) { return mmss(s) + '.' + Math.floor(Math.max(0, s) * 10 % 10); }
+$('#edFirst').onclick=()=>seekEd(0);
+$('#edLast').onclick=()=>seekEd(ed.len);
+$('#goIn').onclick=()=>seekEd(ed.trim[0]);
+$('#goOut').onclick=()=>seekEd(ed.trim[1]);
+for (const b of document.querySelectorAll('#ed [data-jump]')) b.onclick=()=>seekEd(ed.T+Number(b.dataset.jump));
+for(const [id,kind] of Object.entries({edPlay:'raw',edSolo:'solo',edHead:'head',edTail:'tail',edResult:'result'}))
+  $('#'+id).onclick=()=>playEd(kind);
+$('#edUndo').onclick=()=>{ if(ed.past.length) updateTrim(ed.past.pop(),false); };
+{
+  const cv=$('#edAll');
+  const at=e=>limitEd((e.clientX-cv.getBoundingClientRect().left)/cv.clientWidth*ed.len);
+  cv.onpointerdown=e=>{
+    if(ed.drag) return;
+    haltEd();cv.setPointerCapture(e.pointerId);
+    const t=at(e), d0=Math.abs(t-ed.trim[0]),d1=Math.abs(t-ed.trim[1]);
+    const edge=ed.mode==='song' && Math.min(d0,d1)*cv.clientWidth/ed.len<=16 ? (d0<d1?0:1):-1;
+    ed.drag={id:e.pointerId,edge,old:ed.trim,x:e.clientX};
+    seekEd(edge<0?t:ed.trim[edge]);
+  };
+  cv.onpointermove=e=>{
+    const d=ed.drag;if(!d || d.id!==e.pointerId) return;
+    if(d.edge<0) return seekEd(at(e));
+    if(!d.moved && Math.abs(e.clientX-d.x)<3) return;
+    d.moved=true;
+    const min=Math.min(.03,ed.len);
+    ed.T=d.edge===0?Math.min(at(e),ed.trim[1]-min):Math.max(at(e),ed.trim[0]+min);
+    boundary(d.edge,ed.T,false);
+  };
+  cv.onpointerup=cv.onpointercancel=e=>{
+    const d=ed.drag;if(!d || d.id!==e.pointerId) return;
+    if(e.type==='pointercancel') updateTrim(d.old,false);
+    else if(d.edge>=0 && d.old[d.edge]!==ed.trim[d.edge]) rememberTrim(d.old);
+    ed.drag=null; drawOverview();
+  };
+}
 function drawEd() {
   if (!ed.open) return;
+  const left=limitEd(ed.T-ed.span/2);
+  $('#edView').style.left=100*left/ed.len+'%';
+  $('#edView').style.width=100*(limitEd(ed.T+ed.span/2)-left)/ed.len+'%';
+  $('#edCursor').style.left='calc('+100*ed.T/ed.len+'% - 1px)';
+  $('#edPlay').textContent=state==='play'?'⏸ Пауза':ed.resume?'▶ Продолжить':ed.T>=ed.len?'▶ С начала':'▶ Слушать отсюда';
   const cv = $('#edWave'), w = cv.width, h = cv.height, x = cv.getContext('2d'), start = ed.T - ed.span / 2;
   const sx = s => (s - start) / ed.span * w;
   x.fillStyle = '#fffdf8'; x.fillRect(0, 0, w, h);
@@ -2061,14 +2295,17 @@ function drawEd() {
     for (const [a, b] of ed.t.mutes || []) x.fillRect(sx(a - off), 0, (b - a) / ed.span * w, h);
     if (ed.mark !== null) { x.fillStyle = '#e2a23a'; x.fillRect(sx(ed.mark - off) - 2, 0, 4, h); }
   } else {
-    const [a, b] = range();
-    x.fillRect(0, 0, Math.max(0, sx(a)), h);
-    x.fillRect(sx(b), 0, w, h);
+    const [a,b]=ed.trim;
+    x.fillRect(0,0,Math.max(0,sx(a)),h);
+    x.fillRect(sx(b),0,w,h);
+    x.fillStyle='#fff';x.fillRect(sx(a)-5,0,10,h);x.fillRect(sx(b)-5,0,10,h);
+    x.fillStyle='#275935';x.fillRect(sx(a)-3,0,6,h);
+    x.fillStyle='#d67427';x.fillRect(sx(b)-3,0,6,h);
   }
   x.fillStyle = '#e5402f'; x.fillRect(w / 2 - 2, 0, 4, h);
-  $('#edT').textContent = `${mmssd(ed.T)} · видно ${ed.span < 1 ? ed.span.toFixed(2) : ed.span.toFixed(1)} с`;
+  $('#edT').textContent = `${mmssd(ed.T)} / ${mmssd(ed.len)} · видно ${ed.span < 1 ? ed.span.toFixed(2) : ed.span.toFixed(1)} с`;
 }
-const zoom = k => { ed.span = Math.max(0.2, Math.min(60, ed.span * k)); drawEd(); };
+const zoom = k => { ed.span = Math.min(ed.len,Math.max(0.2, Math.min(60, ed.span * k))); drawEd(); };
 $('#edIn').onclick = () => zoom(1 / 1.6);
 $('#edOut').onclick = () => zoom(1.6);
 // Пальцы: один — двигать волну, два — раздвинуть/свести (увеличить/уменьшить), короткое касание — по серому вернуть звук
@@ -2083,14 +2320,14 @@ $('#edOut').onclick = () => zoom(1.6);
   cv.onpointermove = e => {
     const p = pts.get(e.pointerId); if (!p) return;
     const dx = e.clientX - p.x; p.x = e.clientX; p.y = e.clientY;
-    if (pts.size === 2 && pinch) { ed.span = Math.max(0.2, Math.min(60, pinch.span * pinch.d / dist())); drawEd(); return; }
-    if (state === 'play') return;   // во время прослушивания волна едет сама
-    if (Math.abs(dx) > 0 && (moved || Math.abs(dx) > 3)) { moved = true; ed.T = Math.max(0, ed.T - dx / cv.clientWidth * ed.span); drawEd(); }
+    if (pts.size === 2 && pinch) { ed.span = Math.min(ed.len,Math.max(0.2, Math.min(60, pinch.span * pinch.d / dist()))); drawEd(); return; }
+    if (state === 'play' && Math.abs(dx)<=3) return;
+    if (Math.abs(dx) > 0 && (moved || Math.abs(dx) > 3)) { moved = true; seekEd(ed.T - dx / cv.clientWidth * ed.span); }
   };
   const up = e => {
     if (!pts.has(e.pointerId)) return;
     pts.delete(e.pointerId); if (pts.size < 2) pinch = null;
-    if (moved || pts.size || ed.mode !== 'voice' || ed.t.locked) return;
+    if (e.type==='pointercancel' || moved || pts.size || ed.mode !== 'voice' || ed.t.locked) return;
     const r = cv.getBoundingClientRect(), tau = ed.T + ((e.clientX - r.left) / r.width - 0.5) * ed.span + offsetOf(ed.t);
     const hit = (ed.t.mutes || []).findIndex(([a, b]) => tau >= a && tau <= b);
     if (hit < 0) return;
@@ -2099,19 +2336,13 @@ $('#edOut').onclick = () => zoom(1.6);
   };
   cv.onpointerup = up; cv.onpointercancel = up;
 })();
-$('#edPlay').onclick = () => { if (state === 'play') endPlay(false); setPos(Math.max(0, ed.T - 1.5)); listen(undefined, 'Играет…', true); };
-$('#edSolo').onclick = () => { if (state === 'play') endPlay(false); setPos(Math.max(0, ed.T - 1.5)); listen(x => x === ed.t, `Играет только «${ed.t.name}»…`, true); };
-$('#edStop').onclick = () => { if (state === 'play') endPlay(false); };
 $('#edA').onclick = () => {
-  if (ed.mode === 'song') return setTrim(ed.T, songOut), drawEd();
+  if (ed.mode === 'song') return boundary(0,ed.T);
   if (ed.t.locked) return msg('Голос под замком 🔒 — сначала откройте замок.');
   ed.mark = ed.T + offsetOf(ed.t); drawEd(); msg('Начало отмечено. Теперь линию — на конец и «…досюда».');
 };
 $('#edB').onclick = () => {
-  if (ed.mode === 'song') {
-    if (ed.T <= songIn) return msg('Конец должен быть позже начала.');
-    return setTrim(songIn, ed.T), drawEd();
-  }
+  if (ed.mode==='song') return boundary(1,ed.T);
   if (ed.t.locked) return msg('Голос под замком 🔒 — сначала откройте замок.');
   if (ed.mark === null) return msg('Сначала «✂ Тишина отсюда».');
   const b = ed.T + offsetOf(ed.t);
@@ -2120,13 +2351,13 @@ $('#edB').onclick = () => {
   msg('Готово: на участке тишина. Нажать на серое — вернуть.');
 };
 $('#edReset').onclick = () => {
-  if (ed.mode === 'song') return setTrim(0, 0), drawEd();
+  if (ed.mode === 'song') return updateTrim([0,ed.len,0,0]);
   if (ed.t.locked) return msg('Голос под замком 🔒 — сначала откройте замок.');
   if (!(ed.t.mutes || []).length) return;
   rememberSet(ed.t); ed.t.mutes = []; ed.mark = null; save(ed.t); drawEd(); msg('Звук вернулся везде. Можно ↶ Отменить.');
 };
 $('#bTrim').onclick = () => openEd('song');
-$('#edSong').onclick = () => { const T = ed.T; if (state === 'play') endPlay(false); setPos(T); openEd('song'); };
+$('#edSong').onclick = () => { haltEd(); setPos(ed.T); openEd('song'); };
 window.addEventListener('resize', () => { if (ed.open) fitEd(); });
 
 // ---------- ⬚ кадр вручную: видно всё видео голоса, жёлтая рамка — что попадёт в окно ----------
@@ -2262,7 +2493,7 @@ $('#bClear').onclick = async () => {
     $('#rowH').value = localStorage.getItem('choir.rowH') || 0.75;
     $('#q').value = localStorage.getItem('choir.q') || '1';
     $('#guidePos').value = localStorage.getItem('choir.guide') || 'top';
-    [songIn, songOut] = JSON.parse(localStorage.getItem('choir.trim') || '[0,0]');
+    setTrim(...JSON.parse(localStorage.getItem('choir.trim') || '[0,0]'));
     $('#notes').value = localStorage.getItem('choir.notes') || '';
   } catch (e) {}
   $('#bpm').onchange = () => keep('choir.bpm', $('#bpm').value);
