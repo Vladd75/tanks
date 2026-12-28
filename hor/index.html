@@ -101,11 +101,27 @@
   #songs .erase { color:var(--acc); }
   @keyframes notice { 50% { background:#ffd190; box-shadow:0 0 0 3px #d9843560; } }
   @media (prefers-reduced-motion:no-preference) { #shareChoice.attention { animation:notice .75s ease-in-out 2; } }
+  #songs section.current { background:#e8f5e3; border-radius:14px; padding:10px; box-shadow:inset 0 0 0 2px #518451; color:#23482c; }
+  .playState { display:none; }
+  .current .playState { display:block; font-size:14px; color:#286336; font-weight:bold; margin-bottom:5px; }
+  #playerActions[hidden], #songs section[hidden] { display:none; }
+  #songFilters button { min-height:40px; padding:6px; }
+  #songFilters [aria-pressed=true] { background:#426443; color:white; }
+  #songPlayer.audioOnly { height:54px; background:transparent; }
+  #projectMp3, #songMp3 { overflow-wrap:anywhere; }
+  #recordings[open] { display:flex; flex-direction:column; max-height:94dvh; }
+  #recordings[open] > * { flex-shrink:0; }
+  #recordings[open] #songs { flex:1 1 auto; min-height:120px; }
+  #recordings[open] #songPlayer { max-height:22dvh; }
+  #playerActions, #songFilters { margin:5px 0; }
+  #playerActions button { padding:7px; }
+  #playerActions { position:sticky; top:0; z-index:1; background:var(--card); padding:3px; }
+  @media(max-height:650px){ #recordings[open] { display:block; } #songs {max-height:42dvh;} }
 </style>
 </head>
 <body>
 <main>
-  <h1>🎤 Сама себе хор <span class="ver" title="29.12.2026">в. 4.1</span></h1>
+  <h1>🎤 Сама себе хор <span class="ver" title="29.12.2026">в. 4.2</span></h1>
   <div class="hint">🎧 Обязательно в <b>проводных</b> наушниках, иначе в запись попадут прошлые голоса.</div>
 
   <div id="stageWrap"><canvas id="stage" width="1080" height="1080"></canvas>
@@ -129,6 +145,7 @@
   <div class="row">
     <button id="bPlay" class="go">▶ Слушать всё</button>
     <button id="bExport">🎬 Сохранить видео</button>
+    <button id="bMp3" title="Свести включённые голоса в аудиофайл без видео">🎵 Сохранить MP3</button>
     <button id="bSaveProj2" class="tiny" title="Сохранить проект файлом (резервная копия)">💾</button>
     <button id="bUndo" class="tiny" title="Отменить последнее изменение" disabled>↶</button>
   </div>
@@ -138,15 +155,18 @@
   <div class="row">
     <input id="title" type="text" placeholder="✎ Назовите видео (имя файла)">
   </div>
+  <div id="projectMp3"></div>
   <div id="out"></div>
   <div id="outMore"></div>
   <div class="row"><button id="openSongs" title="Открыть сохранённые ролики, посмотреть и отправить">📁 Папка с записями</button><button class="tiny" id="mainTips" aria-label="Подсказки к кнопкам" title="Что делают кнопки?" aria-expanded="false">?</button></div>
-  <div id="mainHelp" class="hint" hidden>🎬 Сохранить видео — собрать песню из голосов. 📱 На телефон — сохранить оригинал для Syncthing. 📁 Папка с записями — найти готовое видео. 💾 — сохранить весь проект. ↶ — отменить последнее изменение. У каждого голоса ✂ убирает звук на участке, 🔒 защищает от изменений, ▶ включает один голос, 🎯 подгоняет время, ⟳ перезаписывает, ⬚ меняет кадр, 🎬 сохраняет отдельный голос, ✕ удаляет голос.</div>
+  <div id="mainHelp" class="hint" hidden>🎬 Сохранить видео — собрать песню из голосов. 🎵 Сохранить MP3 — только звук включённых голосов с обрезкой. 📱 На телефон — сохранить оригинал для Syncthing. 📁 Папка с записями — найти готовое видео. 💾 — сохранить весь проект. ↶ — отменить последнее изменение. У каждого голоса ✂ убирает звук на участке, 🔒 защищает от изменений, ▶ включает один голос, 🎯 подгоняет время, ⟳ перезаписывает, ⬚ меняет кадр, 🎬 сохраняет отдельный голос, ✕ удаляет голос.</div>
   <dialog id="recordings" aria-label="Папка с записями">
     <div class="row"><strong>Папка с записями</strong><button class="tiny" id="songTips" title="Что делают кнопки записей?" aria-expanded="false" aria-label="Справка по записям">?</button><button class="tiny" id="closeSongs" title="Закрыть список записей">Закрыть</button></div>
-    <div class="hint" id="songHelp" hidden>▶ Смотреть — запустить видео. ✎ Переименовать — сменить имя. Если браузер не разрешит, имя изменится в списке и при отправке. 📤 Поделиться — выбрать приложение. Для видео больше 50 МБ в Chrome на Android нажмите «Сжать и отправить», затем «Поделиться копией». Для оригинала — «Открыть Галерею» на Xiaomi. 🗑 Удалить — удалить файл после подтверждения. Удаление может передаться на другие устройства. Сжать — подготовить копию большого видео без изменения оригинала. Когда копия готова, нажмите «Поделиться копией». Сменить папку — выбрать другое место для просмотра и сохранения.</div>
+    <div class="hint" id="songHelp" hidden>Зелёная рамка показывает запись в плеере. «Поделиться» и «MP3» под плеером работают с ней даже при прокрутке. «Аудио» показывает сохранённые MP3. ▶ Смотреть — запустить видео. ✎ Переименовать — сменить имя. Если браузер не разрешит, имя изменится в списке и при отправке. 📤 Поделиться — выбрать приложение. Для видео больше 50 МБ в Chrome на Android нажмите «Сжать и отправить», затем «Поделиться копией». Для оригинала — «Открыть Галерею» на Xiaomi. 🗑 Удалить — удалить файл после подтверждения. Удаление может передаться на другие устройства. Сжать — подготовить копию большого видео без изменения оригинала. Когда копия готова, нажмите «Поделиться копией». Сменить папку — выбрать другое место для просмотра и сохранения.</div>
     <div id="playingName" hidden></div>
     <video id="songPlayer" controls playsinline hidden></video>
+    <div id="playerActions" class="row" hidden><button id="playingShare" class="go" title="Отправить именно запись в плеере">📤 Поделиться</button><button id="playingMp3" title="Создать MP3 из видео в плеере">🎵 MP3</button></div>
+    <div id="songMp3"></div>
     <div class="hint" role="status" id="songsStatus"></div>
     <section id="shareChoice" hidden>
       <strong id="shareReason" role="alert"></strong>
@@ -155,16 +175,19 @@
       <div id="galleryHint" role="status"></div>
     </section>
     <div id="packed" hidden><button class="peek" id="sendPacked" title="Выбрать приложение для уменьшенной копии">Поделиться копией</button> <a id="packedLink">Скачать копию</a></div>
+    <div id="songFilters" class="row" role="group" aria-label="Вид записей"><button data-type="all">Все</button><button data-type="video">Видео</button><button data-type="audio">Аудио</button></div>
+    <div id="nothingHere" class="hint" hidden>В этой категории пока нет записей.</div>
     <div id="songs"></div>
     <button class="tiny" id="changeFolder" title="Изменить папку для просмотра и сохранения видео">Сменить папку</button>
   </dialog>
-  <input type="file" id="openVideo" accept="video/*" hidden>
+  <input type="file" id="openVideo" accept="video/*,audio/mpeg,.mp3" hidden>
 
   <div id="list"></div>
 
   <details id="setBox">
     <summary>⚙️ Настройки</summary>
     <div class="card">
+      <label class="row">Качество MP3 <select id="mp3rate"><option value="192">192 кбит/с · для отправки</option><option value="320">320 кбит/с · файл больше</option></select></label>
       <b>Готовое видео</b>
       <div class="row">
         <select id="fmt" title="Формат видео">
@@ -293,7 +316,7 @@
         <li>Кадр вручную — ⬚ у голоса: видно всё видео, жёлтая рамка — то, что попадёт в окно. Рамку двигать пальцем,
           двумя пальцами — больше/меньше (только пропорционально), «✓ Готово». Под замком 🔒 — сначала открыть замок.</li>
         <li>Громкость голосов подтягивается сама до нормальной, ползунок «громкость» — подправить поверх.</li>
-        <li>«🎬 Сохранить видео» — песня проиграется целиком, экран не выключать. «📱 На телефон» сохраняет оригинал. Первый раз выберите «Песни матушки Натальи» во внутренней памяти и разрешите запись. После настройки Syncthing передаст файл на телефон. «📁 Папка с записями» открывает список видео. Нажмите «Смотреть», «Переименовать» или «Поделиться». «Сжать» готовит копию из выбранной записи. Для большого файла выберите сжатие или Галерею. Удаление из папки может передаться через Syncthing на телефон и компьютер. «?» объясняет кнопки. Если выбора нет, скачайте видео и перенесите в папку вручную. Для мессенджера — «📤 Отправить». В Chrome на Android для видео больше 50 МБ нажмите «Сжать и отправить», дождитесь повторной сборки из текущего проекта и нажмите «Отправить» у копии.</li>
+        <li>«🎬 Сохранить видео» — песня проиграется целиком, экран не выключать. «📱 На телефон» сохраняет оригинал. Первый раз выберите «Песни матушки Натальи» во внутренней памяти и разрешите запись. После настройки Syncthing передаст файл на телефон. «📁 Папка с записями» открывает видео и MP3. Для звука из проекта нажмите «Сохранить MP3», из видео — «MP3». Выберите «В папку песен», «Скачать» или «Отправить». Качество в настройках — 192 или 320 кбит/с. Первое создание MP3 требует интернета для загрузки <a href="https://www.npmjs.com/package/@breezystack/lamejs/v/1.2.7" target="_blank" rel="noopener">LAME (LGPL-3.0)</a>. Записи обрабатываются на устройстве. Нажмите «Смотреть», «Переименовать» или «Поделиться». «Сжать» готовит копию из выбранной записи. Для большого файла выберите сжатие или Галерею. Удаление из папки может передаться через Syncthing на телефон и компьютер. «?» объясняет кнопки. Если выбора нет, скачайте видео и перенесите в папку вручную. Для мессенджера — «📤 Отправить». В Chrome на Android для видео больше 50 МБ нажмите «Сжать и отправить», дождитесь повторной сборки из текущего проекта и нажмите «Отправить» у копии.</li>
         <li>Видео из этой программы с другого телефона (например, песня одним голосом) — ⚙️ Настройки → «Минусовка или готовое видео»:
           добавится голосом с картинкой, под него можно записать второй голос.</li>
         <li>🎬 у голоса — видео только этого голоса (одно окно во весь кадр, звук только его). Несколько по отдельности — ⚙️ Настройки: галочками отметить, какие.</li>
@@ -341,13 +364,17 @@ function setFormat(k) {
 }
 
 let ctx = null, master = null, limiter = null;
+function setupMix(ctx) {
+    const master = ctx.createGain(); master.gain.value = 0.7;
+    const limiter = ctx.createDynamicsCompressor();   // много голосов вместе не «хрипят»
+    limiter.threshold.value = -6; limiter.knee.value = 6; limiter.ratio.value = 12; limiter.attack.value = 0.003; limiter.release.value = 0.15;
+    master.connect(limiter); limiter.connect(ctx.destination);
+    return {master,limiter};
+}
 function ac() {
   if (!ctx) {
     ctx = new AudioContext({ latencyHint: 'interactive' });
-    master = ctx.createGain(); master.gain.value = 0.7;
-    limiter = ctx.createDynamicsCompressor();   // много голосов вместе не «хрипят»
-    limiter.threshold.value = -6; limiter.knee.value = 6; limiter.ratio.value = 12; limiter.attack.value = 0.003; limiter.release.value = 0.15;
-    master.connect(limiter); limiter.connect(ctx.destination);
+    ({master,limiter} = setupMix(ctx));
   }
   if (ctx.state === 'suspended') ctx.resume();
   return ctx;
@@ -457,18 +484,22 @@ function songLength() {
 let play = null;   // {t0, from, pick, srcs}
 // Все включённые голоса (или только pick) с места from секунд; metro — метроном в наушники
 function startTracks(t0, from = 0, pick = () => true, metro = false) {
-  const c = ac(), srcs = [];
+  const c = ac(), srcs = scheduleVoices(c,master,t0,from,pick);
+  if (metro && $('#metOn').checked) srcs.push(startMetronome(t0, from));
+  play = { t0, from, pick, srcs };
+}
+function scheduleVoices(c,output,t0,from,pick) {
+  const srcs = [];
   for (const t of tracks) {
     if (!heard(t) || !pick(t)) continue;
     const pos = offsetOf(t) + from;
     if (pos >= t.buffer.duration) continue;
-    const g = c.createGain(); g.connect(master); applyMutes(g.gain, t, t0, from);
+    const g = c.createGain(); g.connect(output); applyMutes(g.gain, t, t0, from);
     const s = c.createBufferSource(); s.buffer = t.buffer; s.connect(g);
     if (pos >= 0) s.start(t0, pos); else s.start(t0 - pos, 0);
     srcs.push(s);
   }
-  if (metro && $('#metOn').checked) srcs.push(startMetronome(t0, from));
-  play = { t0, from, pick, srcs };
+  return srcs;
 }
 // ✂ Тишина: участки mutes [a, b] — в секундах самой записи, поэтому «сдвиг» их не сбивает.
 // Громкость голоса гасим по расписанию, края плавные (20 мс) — без щелчков.
@@ -693,7 +724,7 @@ function draw() {
 // ---------- интерфейс ----------
 function msg(t) { $('#msg').textContent = $('#edMsg').textContent = t || ''; }   // и на экране ножниц
 function busy(b) {
-  for (const id of ['#bRec', '#bCam', '#bExportEach', '#bPlay', '#bExport', '#bCal', '#bClear', '#fMinus', '#fmt', '#pos', '#bSaveProj', '#bSaveProj2', '#bLoadProj', '#bFaces', '#lay', '#rowH', '#q']) $(id).disabled = b;
+  for (const id of ['#bRec', '#bCam', '#bExportEach', '#bPlay', '#bExport', '#bMp3', '#mp3rate', '#bCal', '#bClear', '#fMinus', '#fmt', '#pos', '#bSaveProj', '#bSaveProj2', '#bLoadProj', '#bFaces', '#lay', '#rowH', '#q']) $(id).disabled = b;
   $('#bStop').disabled = !b;
   $('#fPlay').disabled = b; $('#fStop').disabled = !b;
   stageTouch();
@@ -1147,7 +1178,7 @@ $('#fPlay').onclick = () => $('#bPlay').click();
 $('#fStop').onclick = () => $('#bStop').click();
 window.addEventListener('resize', () => renderList());
 window.addEventListener('beforeunload', e => {
-  if (['countdown', 'rec', 'export', 'cal'].includes(state)) { e.preventDefault(); e.returnValue = ''; }
+  if (encoding || ['countdown', 'rec', 'export', 'cal'].includes(state)) { e.preventDefault(); e.returnValue = ''; }
 });
 
 const TR = { а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',
@@ -1290,6 +1321,133 @@ async function songDirectory(change = false) {
   return dir;
 }
 
+// @breezystack/lamejs 1.2.7 (LGPL-3.0). Кодировщик работает в отдельном потоке.
+async function mp3Source() {
+  const url = 'https://cdn.jsdelivr.net/npm/@breezystack/lamejs@1.2.7/dist/lamejs.iife.js';
+  const integrity = 'sha384-KET6YrYmKZcEZxY3gujbd0H8k7MHKDX/ONdVWD1XoixjS2AuhzMJBHsRDiM8+gH9';
+  try {
+    const response = await fetch(url,{integrity,cache:'force-cache',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)});
+    if (!response.ok) throw Error();
+    return await response.text();
+  } catch { throw Error('Кодировщик MP3 не загрузился. Проверьте интернет и повторите.'); }
+}
+function mp3Worker() {
+  let encoder;
+  const chunks = [];
+  function pcm(samples) {
+    const data = new Int16Array(samples.length);
+    for (let i=0;i<data.length;i++) data[i] = Math.round(Math.max(-1,Math.min(1,samples[i]))*32767);
+    return data;
+  }
+  self.onmessage = ({data}) => {
+    encoder ??= new lamejs.Mp3Encoder(2,48000,data.rate);
+    const left = pcm(data.left), right = data.right ? pcm(data.right) : left;
+    chunks.push(encoder.encodeBuffer(left,right));
+    if (data.last) {
+      chunks.push(encoder.flush());
+      self.postMessage(new Blob(chunks,{type:'audio/mpeg'}));
+    } else self.postMessage(null);
+  };
+}
+async function encodeMp3(source,buffer,report,rate) {
+  const url = URL.createObjectURL(new Blob([source,'\n;(',mp3Worker.toString(),')();'],{type:'text/javascript'}));
+  let worker;
+  try {
+    worker = new Worker(url);
+    const left = buffer.getChannelData(0), right = buffer.numberOfChannels>1 && buffer.getChannelData(1);
+    return await new Promise((resolve,reject)=>{
+      let pos = 0;
+      worker.onerror = () => reject(Error('Не удалось создать MP3.'));
+      function next() {
+        const end = Math.min(pos+1152*32,left.length);
+        worker.postMessage({rate,left:left.slice(pos,end),right:right && right.slice(pos,end),last:end===left.length});
+        pos = end;
+      }
+      worker.onmessage = ({data})=>{
+        if (data) return resolve(data);
+        report('Создаю MP3 · '+Math.floor(pos/left.length*100)+'%');
+        next();
+      };
+      next();
+    });
+  } finally { worker?.terminate(); URL.revokeObjectURL(url); }
+}
+async function renderSongAudio(file) {
+  if (file) {
+    const decoder = new OfflineAudioContext(2,1,48000);
+    try { return await decoder.decodeAudioData(await file.arrayBuffer()); }
+    catch { throw Error('Не удалось прочитать звук. Проверьте, есть ли звуковая дорожка в видео.'); }
+  }
+  const [from,to] = range();
+  if (to<=from) throw Error('Включите хотя бы один голос.');
+  const offline = new OfflineAudioContext(2,Math.ceil((to-from)*48000),48000);
+  const mix = setupMix(offline);
+  scheduleVoices(offline,mix.master,0,from,()=>true);
+  return offline.startRendering();
+}
+let encoding = false;
+if (localStorage.getItem('choir.mp3rate')==='320') $('#mp3rate').value='320';
+$('#mp3rate').onchange = () => localStorage.setItem('choir.mp3rate',$('#mp3rate').value);
+async function makeMp3(file) {
+  if (encoding || packing || state!=='idle') return;
+  if (!file && !songLength()) return msg('Включите хотя бы один голос.');
+  const rate = +$('#mp3rate').value;
+  const name = file ? songLabel(file).replace(/\.[^.]+$/,'.mp3') : fileName('','mp3');
+  const box = file ? $('#songMp3') : $('#projectMp3');
+  const report = file ? text=>{songInfo.textContent=text;} : msg;
+  encoding = true;
+  clearOutput(box);
+  if (file) {
+    player.pause(); resetPacked(); hideChoice(); songList.inert = true;
+    $('#playerActions').inert = $('#changeFolder').disabled = $('#closeSongs').disabled = true;
+  } else { state='mp3'; busy(true); $('#bStop').disabled = $('#fStop').disabled = true; $('#openSongs').disabled = true; }
+  try {
+    keepAwake(true);
+    report('Загружаю кодировщик MP3…');
+    const source = await mp3Source();
+    report('Подготавливаю звук…');
+    const buffer = await renderSongAudio(file);
+    const blob = await encodeMp3(source,buffer,report,rate);
+    offerFile(box,new File([blob],name,{type:'audio/mpeg'}),report);
+    report('MP3 готов · '+rate+' кбит/с · '+megabytes(blob));
+    box.scrollIntoView({block:'nearest'});
+  } catch(e) { report(e.message); }
+  finally {
+    keepAwake(false); encoding = false;
+    if (file) {
+      songList.inert = false;
+      $('#playerActions').inert = $('#changeFolder').disabled = $('#closeSongs').disabled = false;
+    } else { state='idle'; busy(false); $('#openSongs').disabled = false; }
+  }
+}
+$('#bMp3').onclick = () => makeMp3(null);
+
+const isSongAudio = f => /\.mp3$/i.test(f.name);
+let currentSong = null, currentCard = null, songFilter = 'all';
+function markPlaying() {
+  if (!currentCard) return;
+  currentCard.querySelector('.playState').textContent = player.ended ? 'Прослушано' : player.paused ? 'На паузе' : 'Сейчас играет';
+}
+for (const event of ['playing','pause','ended']) $('#songPlayer').addEventListener(event,markPlaying);
+function filterRecordings(value) {
+  songFilter = value;
+  for (const b of $('#songFilters').children) b.setAttribute('aria-pressed',String(b.dataset.type===value));
+  for (const card of songList.children) card.hidden = value!=='all' && card.dataset.type!==value;
+  $('#nothingHere').hidden = !songList.children.length || !!songList.querySelector('section:not([hidden])');
+}
+$('#songFilters').onclick = e => { if (e.target.dataset.type) filterRecordings(e.target.dataset.type); };
+function sendRecording(file) {
+  if (!file || encoding) return;
+  if (file.size>shareLimit && isSongAudio(file) && /Android/i.test(navigator.userAgent)) {
+    songInfo.textContent = 'Этот MP3 больше 50 МБ. Отправьте его из приложения «Файлы».';
+    return;
+  }
+  if (/Android/i.test(navigator.userAgent) && file.size>shareLimit && !isSongAudio(file)) return offerLargeVideo(file);
+  hideChoice(); resetPacked(); return shareRecording(file,songLabel(file));
+}
+$('#playingShare').onclick = () => sendRecording(currentSong);
+$('#playingMp3').onclick = () => { if (currentSong) makeMp3(currentSong); };
+
 const recordings = $('#recordings'), player = $('#songPlayer'), songList = $('#songs'), songInfo = $('#songsStatus');
 const playingName = $('#playingName'), shareChoice = $('#shareChoice');
 function hideChoice() {
@@ -1316,6 +1474,9 @@ $('#galleryChoice').onclick = () => {
   location.href = 'intent://gallery.i.mi.com/home#Intent;scheme=app;package=com.miui.gallery;end';
 };
 function stopPreview() {
+  currentCard?.classList.remove('current');
+  currentCard = currentSong = null;
+  $('#playerActions').hidden = true; clearOutput($('#songMp3'));
   hideChoice();
   playingName.hidden = true; playingName.textContent = '';
   player.pause();
@@ -1328,10 +1489,14 @@ for (const [button,help] of [['#mainTips','#mainHelp'],['#songTips','#songHelp']
     $(button).setAttribute('aria-expanded', String(!$(help).hidden));
   };
 }
-recordings.oncancel = e => { if (packing) { e.preventDefault(); $('#closeSongs').click(); } };
-function previewSong(file) {
-  resetPacked();
-  stopPreview();
+recordings.oncancel = e => { if (encoding) return e.preventDefault(); if (packing) { e.preventDefault(); $('#closeSongs').click(); } };
+function previewSong(file,card) {
+  resetPacked(); stopPreview();
+  currentSong=file; currentCard=card;
+  currentCard.classList.add('current');
+  $('#playerActions').hidden=false; $('#playingMp3').hidden=isSongAudio(file);
+  player.classList.toggle('audioOnly',isSongAudio(file));
+  markPlaying();
   player.src = URL.createObjectURL(file); player.hidden = false;
   playingName.textContent = songLabel(file).replace(/\.[^.]+$/, '');
   playingName.hidden = false;
@@ -1344,7 +1509,7 @@ function songAction(parent, text, tip, run) {
   const b = document.createElement('button');
   b.textContent = text; b.title = tip;
   b.onclick = async () => {
-    if (packing) return;
+    if (packing || encoding) return;
     try { await run(); }
     catch (e) { if (e.name !== 'AbortError') songInfo.textContent = e.message; }
   };
@@ -1357,13 +1522,13 @@ const shareLimit = 50 * 1048576;
 const megabytes = f => (f.size / 1048576).toFixed(1) + ' МБ';
 function shareRecording(file, name) {
   player.pause();
-  const data = {files:[new File([file], name, {type:file.type.split(';')[0] || 'video/mp4'})]};
+  const data = {files:[new File([file], name, {type:isSongAudio(file)?'audio/mpeg':file.type.split(';')[0] || 'video/mp4'})]};
   if (!navigator.share || !navigator.canShare?.(data)) {
-    songInfo.textContent = 'Для отправки этого файла откройте Галерею и нажмите «Поделиться».';
+    songInfo.textContent = isSongAudio(file) ? 'Отправьте MP3 из приложения «Файлы».' : 'Для отправки этого файла откройте Галерею и нажмите «Поделиться».';
     return;
   }
   return navigator.share(data).catch(e => {
-    if (e.name !== 'AbortError') songInfo.textContent = 'Браузер не передал файл. Попробуйте «Сжать» или отправьте оригинал из Галереи.';
+    if (e.name !== 'AbortError') songInfo.textContent = isSongAudio(file) ? 'Отправьте MP3 из приложения «Файлы».' : 'Браузер не передал файл. Попробуйте «Сжать» или отправьте оригинал из Галереи.';
   });
 }
 async function renameRecording(file, entry, dir, title) {
@@ -1404,7 +1569,7 @@ async function removeRecording(file, entry, dir, card) {
   if (!await entry.isSameEntry(current) || actual.size !== file.size || actual.lastModified !== file.lastModified) throw Error('Запись изменилась. Откройте список заново.');
   stopPreview(); resetPacked();
   await dir.removeEntry(file.name);
-  card.remove();
+  card.remove(); filterRecordings(songFilter);
   songInfo.textContent = 'Удалена запись «' + name + '».';
   localStorage.removeItem(songAliasKey(file));
 }
@@ -1414,19 +1579,20 @@ function showRecording(file, entry, dir) {
   title.textContent = songLabel(file);
   meta.className = 'hint'; actions.className = 'row';
   meta.textContent = new Date(file.lastModified).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'}) + ' · ' + megabytes(file);
-  card.append(title, meta, actions); songList.append(card);
-  songAction(actions,'▶ Смотреть','Открыть видео со звуком',()=>previewSong(file));
+  const badge=document.createElement('span'); badge.className='playState';
+  const audio=isSongAudio(file);
+  card.dataset.type=audio?'audio':'video';
+  card.append(badge,title,meta,actions); songList.append(card);
+  songAction(actions,audio?'▶ Слушать':'▶ Смотреть','Воспроизвести запись',()=>previewSong(file,card));
   songAction(actions,'✎ Переименовать','Изменить имя записи, сохранив расширение',()=>renameRecording(file,entry,dir,title));
-  const large = /Android/i.test(navigator.userAgent) && file.size > shareLimit;
-  songAction(actions,'📤 Поделиться','Выбрать приложение для отправки видео',()=>{
-    if (large) {
-      offerLargeVideo(file);
-      return;
-    }
-    hideChoice(); resetPacked(); return shareRecording(file,songLabel(file));
-  }).className = 'peek';
-  if (file.size > shareLimit) songAction(actions,'Сжать','Сделать уменьшенную копию этого файла для отправки',()=>packRecording(file));
+  songAction(actions,'📤 Поделиться','Отправить эту запись',()=>sendRecording(file)).className='peek';
+  if (!audio) songAction(actions,'🎵 MP3','Извлечь звук из этой записи',()=>{
+    if (currentSong!==file) stopPreview();
+    return makeMp3(file);
+  });
+  if (!audio && file.size > shareLimit) songAction(actions,'Сжать','Сделать уменьшенную копию этого файла для отправки',()=>packRecording(file));
   if (entry && dir) songAction(actions,'🗑 Удалить','Удалить файл из папки после подтверждения',()=>removeRecording(file,entry,dir,card)).className='erase';
+  return card;
 }
 function resetPacked() {
   const link = $('#packedLink');
@@ -1511,21 +1677,22 @@ async function browseSongs(change = false) {
     const dir = await songDirectory(change);
     const files = [];
     for await (const entry of dir.values()) {
-      if (entry.kind !== 'file' || entry.name.startsWith('.') || !/\.(mp4|webm|mov|m4v)$/i.test(entry.name)) continue;
+      if (entry.kind !== 'file' || entry.name.startsWith('.') || !/\.(mp4|webm|mov|m4v|mp3)$/i.test(entry.name)) continue;
       try { files.push({entry,file:await entry.getFile()}); } catch { continue; }
     }
     if (!recordings.open) return;
-    songInfo.textContent = dir.name + (files.length ? ' · Сначала новые' : ' · Здесь пока нет видео');
+    songInfo.textContent = dir.name + (files.length ? ' · Сначала новые' : ' · Здесь пока нет записей');
     for (const {file,entry} of files.sort((a,b)=>b.file.lastModified-a.file.lastModified)) showRecording(file,entry,dir);
+    filterRecordings(songFilter);
   } catch (e) { songInfo.textContent = e.name === 'AbortError' ? 'Выбор отменён.' : 'Нет доступа. Нажмите «Сменить папку».'; }
 }
-$('#openSongs').onclick = () => browseSongs();
+$('#openSongs').onclick = () => { filterRecordings('all'); browseSongs(); };
 $('#changeFolder').onclick = () => browseSongs(true);
 $('#closeSongs').onclick = () => recordings.close();
 recordings.onclose = () => { stopPreview(); resetPacked(); songList.replaceChildren(); };
 $('#openVideo').onchange = e => {
   const file = e.target.files[0]; e.target.value = '';
-  if (file) { recordings.showModal(); $('#changeFolder').hidden = true; showRecording(file); previewSong(file); }
+  if (file) { recordings.showModal(); $('#changeFolder').hidden = true; const card=showRecording(file); filterRecordings('all'); previewSong(file,card); }
 };
 
 async function saveSong(file, status) {
@@ -1545,7 +1712,8 @@ async function saveSong(file, status) {
     await writer.write(file);
     await writer.close();
     if ((await handle.getFile()).size !== file.size) throw Error('Размер файла не совпал');
-    status('Сохранено без сжатия в «' + dir.name + '» — ' + name + '. Проверьте синхронизацию в Syncthing.');
+    status('Сохранено в «' + dir.name + '» — ' + name + '. Проверьте синхронизацию в Syncthing.');
+    return handle;
   } catch (e) {
     status(e.name === 'AbortError' ? 'Выбор отменён.' : 'Запись не подтверждена (' + e.message + '). Нажмите «Скачать». ' + manual);
   }
@@ -1570,19 +1738,26 @@ function offerFile(box, file, report, compress, small) {
   box.append(row, info);
   const status = text => { info.textContent = text; };
   function button(text, action) {
-    const b = document.createElement('button'); b.textContent = text; b.title = text.includes('На телефон') ? 'Сохранить оригинал в папку Syncthing' : text.includes('Сжать') ? 'Повторно собрать проект для отправки' : 'Выбрать приложение для отправки'; b.onclick = action; row.append(b);
+    const b = document.createElement('button'); b.textContent = text; b.title = text.includes('В папку песен') ? 'Сохранить MP3 для телефона и компьютера' : text.includes('На телефон') ? 'Сохранить оригинал в папку Syncthing' : text.includes('Сжать') ? 'Повторно собрать проект для отправки' : 'Выбрать приложение для отправки'; b.onclick = action; row.append(b);
   }
-  if (video) {
+  const mp3 = file.type==='audio/mpeg';
+  if (video || mp3) {
     a.textContent += ' · ' + (file.size / 1048576).toFixed(1) + ' МБ';
     const save = async () => {
       if (!window.showDirectoryPicker) a.click();
       const buttons = row.querySelectorAll('button');
       buttons.forEach(b => b.disabled = true);
-      try { await saveSong(file, status); }
+      try {
+        const saved=await saveSong(file,status);
+        if (saved && mp3 && box.id==='songMp3' && recordings.open) {
+          const card=showRecording(await saved.getFile(),saved,songFolder);
+          songList.prepend(card); filterRecordings('all'); songList.scrollTop=0;
+        }
+      } catch { status('Проверьте файл в папке и обновите список.'); }
       finally { buttons.forEach(b => b.disabled = false); }
     };
-    if (!small) button('📱 На телефон', save);
-    status(window.showDirectoryPicker ? 'На телефон — оригинал в папку «Песни матушки Натальи».' : 'Если браузер не даёт выбрать папку, скачайте видео и перенесите его вручную.');
+    if (!small) button(mp3?'📁 В папку песен':'📱 На телефон', save);
+    status(window.showDirectoryPicker ? (mp3?'В папку песен — на компьютер и телефон через Syncthing.':'На телефон — оригинал в папку «Песни матушки Натальи».') : 'Скачайте файл и перенесите в папку вручную.');
   }
   if (small) status('Уменьшенная копия. Нажмите «Отправить».');
   if (small && large) status('Копия всё ещё больше 50 МБ. Скачайте её и отправьте из «Файлов».');
@@ -1590,11 +1765,13 @@ function offerFile(box, file, report, compress, small) {
     status('Больше 50 МБ. Для Syncthing нажмите «На телефон». Для мессенджера можно заново собрать видео из текущего проекта.');
     const copy = document.createElement('div'); box.append(copy);
     button('Сжать и отправить', () => compress(copy));
+  } else if (mp3 && file.size>shareLimit && /Android/i.test(navigator.userAgent)) {
+    status('MP3 больше 50 МБ. Сохраните его в папку и отправьте из приложения «Файлы».');
   } else if (navigator.share && navigator.canShare?.({ files: [file] })) {
     button('📤 Отправить', () => navigator.share({ files: [file] }).catch(e => {
       if (e.name !== 'AbortError') (video ? status : report)('Не отправилось (' + e.message + '). Скачайте файл и поделитесь им из «Файлов».');
     }));
-  } else if (video) status('Для отправки скачайте видео и поделитесь им из «Файлов».');
+  } else if (video || mp3) status('Для отправки скачайте файл и поделитесь им из «Файлов».');
 }
 
 // ---------- проект одним файлом: строка-метка, строка JSON с описанием, потом подряд все записи ----------
