@@ -94,11 +94,18 @@
   #recordings video { width:100%; max-height:42vh; background:#111; }
    #songs { max-height:48dvh; overflow:auto; } #recordings { overflow-wrap:anywhere; } #songs section { padding:12px 0; border-top:1px solid var(--line); } #songs .row { margin:0; } #recordings video { max-height:28dvh; }
   #songs button { padding:7px; font-size:15px; flex:1 1 120px; overflow-wrap:anywhere; white-space:normal; }
+  #playingName { font-size:clamp(21px,4vw,27px); color:var(--ok); font-weight:700; line-height:1.2; margin:4px 0 10px; }
+  #shareChoice { border-radius:14px; padding:12px; background:#fff1d2; color:#623514; border:2px solid #d98435; margin:10px 0; }
+  #shareChoice .row { margin-bottom:0; }
+  #shareChoice button { font-size:16px; }
+  #songs .erase { color:var(--acc); }
+  @keyframes notice { 50% { background:#ffd190; box-shadow:0 0 0 3px #d9843560; } }
+  @media (prefers-reduced-motion:no-preference) { #shareChoice.attention { animation:notice .75s ease-in-out 2; } }
 </style>
 </head>
 <body>
 <main>
-  <h1>🎤 Сама себе хор <span class="ver" title="28.12.2026">в. 4.0</span></h1>
+  <h1>🎤 Сама себе хор <span class="ver" title="29.12.2026">в. 4.1</span></h1>
   <div class="hint">🎧 Обязательно в <b>проводных</b> наушниках, иначе в запись попадут прошлые голоса.</div>
 
   <div id="stageWrap"><canvas id="stage" width="1080" height="1080"></canvas>
@@ -137,9 +144,16 @@
   <div id="mainHelp" class="hint" hidden>🎬 Сохранить видео — собрать песню из голосов. 📱 На телефон — сохранить оригинал для Syncthing. 📁 Папка с записями — найти готовое видео. 💾 — сохранить весь проект. ↶ — отменить последнее изменение. У каждого голоса ✂ убирает звук на участке, 🔒 защищает от изменений, ▶ включает один голос, 🎯 подгоняет время, ⟳ перезаписывает, ⬚ меняет кадр, 🎬 сохраняет отдельный голос, ✕ удаляет голос.</div>
   <dialog id="recordings" aria-label="Папка с записями">
     <div class="row"><strong>Папка с записями</strong><button class="tiny" id="songTips" title="Что делают кнопки записей?" aria-expanded="false" aria-label="Справка по записям">?</button><button class="tiny" id="closeSongs" title="Закрыть список записей">Закрыть</button></div>
-    <div class="hint" id="songHelp" hidden>▶ Смотреть — запустить видео. ✎ Переименовать — сменить имя. Если браузер не разрешит, имя изменится в списке и при отправке. 📤 Поделиться — выбрать приложение. Сжать — подготовить копию большого видео без изменения оригинала. Когда копия готова, нажмите «Поделиться копией». Сменить папку — выбрать другое место для просмотра и сохранения.</div>
+    <div class="hint" id="songHelp" hidden>▶ Смотреть — запустить видео. ✎ Переименовать — сменить имя. Если браузер не разрешит, имя изменится в списке и при отправке. 📤 Поделиться — выбрать приложение. Для видео больше 50 МБ в Chrome на Android нажмите «Сжать и отправить», затем «Поделиться копией». Для оригинала — «Открыть Галерею» на Xiaomi. 🗑 Удалить — удалить файл после подтверждения. Удаление может передаться на другие устройства. Сжать — подготовить копию большого видео без изменения оригинала. Когда копия готова, нажмите «Поделиться копией». Сменить папку — выбрать другое место для просмотра и сохранения.</div>
+    <div id="playingName" hidden></div>
     <video id="songPlayer" controls playsinline hidden></video>
     <div class="hint" role="status" id="songsStatus"></div>
+    <section id="shareChoice" hidden>
+      <strong id="shareReason" role="alert"></strong>
+      <div>Для отправки из Chrome подготовьте копию. Чтобы отправить оригинал, откройте Галерею, найдите видео и нажмите «Поделиться».</div>
+      <div class="row"><button id="packChoice" class="peek">Сжать и отправить</button><button id="galleryChoice">Открыть Галерею</button></div>
+      <div id="galleryHint" role="status"></div>
+    </section>
     <div id="packed" hidden><button class="peek" id="sendPacked" title="Выбрать приложение для уменьшенной копии">Поделиться копией</button> <a id="packedLink">Скачать копию</a></div>
     <div id="songs"></div>
     <button class="tiny" id="changeFolder" title="Изменить папку для просмотра и сохранения видео">Сменить папку</button>
@@ -279,7 +293,7 @@
         <li>Кадр вручную — ⬚ у голоса: видно всё видео, жёлтая рамка — то, что попадёт в окно. Рамку двигать пальцем,
           двумя пальцами — больше/меньше (только пропорционально), «✓ Готово». Под замком 🔒 — сначала открыть замок.</li>
         <li>Громкость голосов подтягивается сама до нормальной, ползунок «громкость» — подправить поверх.</li>
-        <li>«🎬 Сохранить видео» — песня проиграется целиком, экран не выключать. «📱 На телефон» сохраняет оригинал. Первый раз выберите «Песни матушки Натальи» во внутренней памяти и разрешите запись. После настройки Syncthing передаст файл на телефон. «📁 Папка с записями» открывает список видео. Нажмите «Смотреть», «Переименовать» или «Поделиться». «Сжать» готовит копию из выбранной записи. «?» объясняет кнопки. Если выбора нет, скачайте видео и перенесите в папку вручную. Для мессенджера — «📤 Отправить». В Chrome на Android для видео больше 50 МБ нажмите «Сжать и отправить», дождитесь повторной сборки из текущего проекта и нажмите «Отправить» у копии.</li>
+        <li>«🎬 Сохранить видео» — песня проиграется целиком, экран не выключать. «📱 На телефон» сохраняет оригинал. Первый раз выберите «Песни матушки Натальи» во внутренней памяти и разрешите запись. После настройки Syncthing передаст файл на телефон. «📁 Папка с записями» открывает список видео. Нажмите «Смотреть», «Переименовать» или «Поделиться». «Сжать» готовит копию из выбранной записи. Для большого файла выберите сжатие или Галерею. Удаление из папки может передаться через Syncthing на телефон и компьютер. «?» объясняет кнопки. Если выбора нет, скачайте видео и перенесите в папку вручную. Для мессенджера — «📤 Отправить». В Chrome на Android для видео больше 50 МБ нажмите «Сжать и отправить», дождитесь повторной сборки из текущего проекта и нажмите «Отправить» у копии.</li>
         <li>Видео из этой программы с другого телефона (например, песня одним голосом) — ⚙️ Настройки → «Минусовка или готовое видео»:
           добавится голосом с картинкой, под него можно записать второй голос.</li>
         <li>🎬 у голоса — видео только этого голоса (одно окно во весь кадр, звук только его). Несколько по отдельности — ⚙️ Настройки: галочками отметить, какие.</li>
@@ -1277,7 +1291,33 @@ async function songDirectory(change = false) {
 }
 
 const recordings = $('#recordings'), player = $('#songPlayer'), songList = $('#songs'), songInfo = $('#songsStatus');
+const playingName = $('#playingName'), shareChoice = $('#shareChoice');
+function hideChoice() {
+  shareChoice.hidden = true;
+  $('#packChoice').onclick = null;
+  $('#galleryHint').textContent = '';
+}
+function offerLargeVideo(file) {
+  stopPreview(); resetPacked();
+  songInfo.textContent = songLabel(file);
+  $('#shareReason').textContent = 'Видео больше 50 МБ (' + megabytes(file) + ')';
+  $('#packChoice').onclick = async () => {
+    if (packing) return;
+    try { await packRecording(file); } catch(e) { songInfo.textContent = e.message; }
+  };
+  shareChoice.hidden = false;
+  shareChoice.classList.remove('attention');
+  void shareChoice.offsetWidth;
+  shareChoice.classList.add('attention');
+  shareChoice.scrollIntoView({block:'nearest'});
+}
+$('#galleryChoice').onclick = () => {
+  $('#galleryHint').textContent = 'Если Галерея не открылась, запустите её с главного экрана → Альбомы → Песни матушки Натальи.';
+  location.href = 'intent://gallery.i.mi.com/home#Intent;scheme=app;package=com.miui.gallery;end';
+};
 function stopPreview() {
+  hideChoice();
+  playingName.hidden = true; playingName.textContent = '';
   player.pause();
   if (player.hasAttribute('src')) URL.revokeObjectURL(player.src);
   player.removeAttribute('src'); player.load(); player.hidden = true;
@@ -1293,7 +1333,10 @@ function previewSong(file) {
   resetPacked();
   stopPreview();
   player.src = URL.createObjectURL(file); player.hidden = false;
-  songInfo.textContent = songLabel(file);
+  playingName.textContent = songLabel(file).replace(/\.[^.]+$/, '');
+  playingName.hidden = false;
+  recordings.scrollTop = 0;
+  songInfo.textContent = '';
   player.play().catch(() => { if (!player.hidden) songInfo.textContent = 'Для просмотра нажмите ▶'; });
 }
 let packing = false;
@@ -1352,6 +1395,19 @@ async function renameRecording(file, entry, dir, title) {
   title.textContent = name;
   songInfo.textContent = 'Имя изменено в списке и при отправке. В папке осталось ' + file.name;
 }
+async function removeRecording(file, entry, dir, card) {
+  const name = songLabel(file);
+  const details = [name, dir.name + '/' + file.name, file.size.toLocaleString('ru-RU') + ' байт',new Date(file.lastModified).toLocaleString('ru-RU')].join('\n');
+  if (!confirm('Удалить эту запись?\n\n' + details + '\n\nSyncthing может удалить её также с телефона и компьютера. Остальные записи останутся.')) return;
+  const current = await dir.getFileHandle(file.name);
+  const actual = await current.getFile();
+  if (!await entry.isSameEntry(current) || actual.size !== file.size || actual.lastModified !== file.lastModified) throw Error('Запись изменилась. Откройте список заново.');
+  stopPreview(); resetPacked();
+  await dir.removeEntry(file.name);
+  card.remove();
+  songInfo.textContent = 'Удалена запись «' + name + '».';
+  localStorage.removeItem(songAliasKey(file));
+}
 function showRecording(file, entry, dir) {
   const card = document.createElement('section'), title = document.createElement('strong');
   const meta = document.createElement('div'), actions = document.createElement('div');
@@ -1364,12 +1420,13 @@ function showRecording(file, entry, dir) {
   const large = /Android/i.test(navigator.userAgent) && file.size > shareLimit;
   songAction(actions,'📤 Поделиться','Выбрать приложение для отправки видео',()=>{
     if (large) {
-      songInfo.textContent = 'Видео больше 50 МБ. Для отправки нажмите «Сжать» или поделитесь оригиналом из Галереи.';
+      offerLargeVideo(file);
       return;
     }
-    return shareRecording(file,songLabel(file));
+    hideChoice(); resetPacked(); return shareRecording(file,songLabel(file));
   }).className = 'peek';
   if (file.size > shareLimit) songAction(actions,'Сжать','Сделать уменьшенную копию этого файла для отправки',()=>packRecording(file));
+  if (entry && dir) songAction(actions,'🗑 Удалить','Удалить файл из папки после подтверждения',()=>removeRecording(file,entry,dir,card)).className='erase';
 }
 function resetPacked() {
   const link = $('#packedLink');
