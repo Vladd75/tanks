@@ -89,11 +89,16 @@
   #crop .hint { color:#d8cbb5; }
   #cropCv { width:100%; height:62vh; display:block; touch-action:none; margin:6px 0; }
   #outMore > div { margin-top:8px; }
+  #recordings { width:min(90vw,540px); box-sizing:border-box; border:0; border-radius:18px; background:var(--card); color:var(--ink); }
+  #recordings::backdrop { background:#0008; }
+  #recordings video { width:100%; max-height:42vh; background:#111; }
+  #songs { max-height:32vh; overflow:auto; }
+  #songs button { display:block; width:100%; margin:6px 0; text-align:left; overflow-wrap:anywhere; white-space:normal; }
 </style>
 </head>
 <body>
 <main>
-  <h1>🎤 Сама себе хор <span class="ver" title="28.12.2026">в. 3.8</span></h1>
+  <h1>🎤 Сама себе хор <span class="ver" title="28.12.2026">в. 3.9</span></h1>
   <div class="hint">🎧 Обязательно в <b>проводных</b> наушниках, иначе в запись попадут прошлые голоса.</div>
 
   <div id="stageWrap"><canvas id="stage" width="1080" height="1080"></canvas>
@@ -128,6 +133,15 @@
   </div>
   <div id="out"></div>
   <div id="outMore"></div>
+  <button id="openSongs">📁 Папка с записями</button>
+  <dialog id="recordings" aria-label="Папка с записями">
+    <div class="row"><strong>Папка с записями</strong><button class="tiny" id="closeSongs">Закрыть</button></div>
+    <video id="songPlayer" controls playsinline hidden></video>
+    <div class="hint" role="status" id="songsStatus"></div>
+    <div id="songs"></div>
+    <button class="tiny" id="changeFolder">Сменить папку</button>
+  </dialog>
+  <input type="file" id="openVideo" accept="video/*" hidden>
 
   <div id="list"></div>
 
@@ -262,7 +276,7 @@
         <li>Кадр вручную — ⬚ у голоса: видно всё видео, жёлтая рамка — то, что попадёт в окно. Рамку двигать пальцем,
           двумя пальцами — больше/меньше (только пропорционально), «✓ Готово». Под замком 🔒 — сначала открыть замок.</li>
         <li>Громкость голосов подтягивается сама до нормальной, ползунок «громкость» — подправить поверх.</li>
-        <li>«🎬 Сохранить видео» — песня проиграется целиком, экран не выключать. «📁 В Обмен» сохраняет оригинал. Первый раз выберите «Песни матушки Натальи» во внутренней памяти и разрешите запись. Syncthing передаст файл на подключённые устройства. Если выбора нет, скачайте видео и перенесите в папку вручную. Для мессенджера — «📤 Отправить». В Chrome на Android для видео больше 50 МБ нажмите «Сжать и отправить», дождитесь повторной сборки из текущего проекта и нажмите «Отправить» у копии.</li>
+        <li>«🎬 Сохранить видео» — песня проиграется целиком, экран не выключать. «📱 На телефон» сохраняет оригинал. Первый раз выберите «Песни матушки Натальи» во внутренней памяти и разрешите запись. После настройки Syncthing передаст файл на телефон. «📁 Папка с записями» открывает список видео. Нажмите на название для просмотра. Если выбора нет, скачайте видео и перенесите в папку вручную. Для мессенджера — «📤 Отправить». В Chrome на Android для видео больше 50 МБ нажмите «Сжать и отправить», дождитесь повторной сборки из текущего проекта и нажмите «Отправить» у копии.</li>
         <li>Видео из этой программы с другого телефона (например, песня одним голосом) — ⚙️ Настройки → «Минусовка или готовое видео»:
           добавится голосом с картинкой, под него можно записать второй голос.</li>
         <li>🎬 у голоса — видео только этого голоса (одно окно во весь кадр, звук только его). Несколько по отдельности — ⚙️ Настройки: галочками отметить, какие.</li>
@@ -1145,8 +1159,8 @@ async function exportVideo(pick, box, tag, label, small = false) {
   const mp4 = [...new Set(['video/mp4;codecs=avc1.640028,mp4a.40.2', MIME, 'video/mp4'])].filter(m => ok(m) && m.includes('mp4'));
   const webm = ['video/webm;codecs=vp8,opus', 'video/webm'].filter(ok);
   // Качество: 1 — 1080, 0,667 — 720, 0,5 — 540 (пробное, быстро). Не вышло — ещё меньше; webm — в своём качестве.
-  const budget = 42 * 1048576 * 8 / (len + 1) - 160000;
-  const q = small ? Math.min(0.667, Math.sqrt(Math.max(160000, budget) / 8e6)) : +$('#q').value || 1, tries = mp4.slice(0, 2).map(m => [m, q]);
+  const budget = 46 * 1048576 * 8 / (len + 1) - 160000;
+  const q = small ? Math.min(+$('#q').value || 1, Math.sqrt(Math.max(160000, budget) / 8e6)) : +$('#q').value || 1, tries = mp4.slice(0, 2).map(m => [m, q]);
   if (mp4.length) for (const lim of [1280, 960]) if (big * q > lim) tries.push([mp4[0], lim / big]);
   if (webm.length) tries.push([webm[0], q]);
   const tick = setInterval(draw, 33);   // запись видео идёт, только пока холст перерисовывается
@@ -1244,21 +1258,73 @@ async function rememberFolder(folder) {
 }
 if (window.showDirectoryPicker) rememberFolder().catch(() => {});
 
-async function saveSong(file, change, status) {
+async function songDirectory(change = false) {
+  let dir = songFolder;
+  const mode = 'readwrite';
+  if (!dir || change) {
+    dir = await window.showDirectoryPicker({id:'songs', mode});
+    if (dir.name !== 'Песни матушки Натальи' &&
+        !confirm('Сохранять видео в «' + dir.name + '»? Проверьте, что эта папка подключена к Syncthing.')) throw new DOMException('Отмена', 'AbortError');
+    songFolder = dir;
+    rememberFolder(dir).catch(() => {});
+  } else if (await dir.requestPermission({mode}) !== 'granted') {
+    throw Error('Нет доступа к папке.');
+  }
+  return dir;
+}
+
+const recordings = $('#recordings'), player = $('#songPlayer'), songList = $('#songs'), songInfo = $('#songsStatus');
+function stopPreview() {
+  player.pause();
+  if (player.hasAttribute('src')) URL.revokeObjectURL(player.src);
+  player.removeAttribute('src'); player.load(); player.hidden = true;
+}
+function previewSong(file) {
+  stopPreview();
+  player.src = URL.createObjectURL(file); player.hidden = false;
+  songInfo.textContent = file.name;
+  player.play().catch(() => { if (!player.hidden) songInfo.textContent = 'Для просмотра нажмите ▶'; });
+}
+async function browseSongs(change = false) {
+  if (state !== 'idle') return msg('Сначала остановите запись или воспроизведение.');
+  if (!window.showDirectoryPicker) return $('#openVideo').click();
+  if (!recordings.open) recordings.showModal();
+  stopPreview(); songList.replaceChildren();
+  songInfo.textContent = 'Открываю записи…';
+  try {
+    const dir = await songDirectory(change);
+    const files = [];
+    for await (const entry of dir.values()) {
+      if (entry.kind === 'file' && !entry.name.startsWith('.') && /.(mp4|webm|mov|m4v)$/i.test(entry.name)) files.push(entry);
+    }
+    songInfo.textContent = dir.name + (files.length ? ' · Выберите запись' : ' · Здесь пока нет видео');
+    for (const entry of files.sort((a,b) => a.name.localeCompare(b.name,'ru'))) {
+      const b = document.createElement('button');
+      b.textContent = '▶ ' + entry.name;
+      b.onclick = async () => {
+        try {
+          const file = await entry.getFile();
+          if (recordings.open && b.isConnected) previewSong(file);
+        } catch { songInfo.textContent = 'Файл недоступен. Откройте папку заново.'; }
+      };
+      songList.append(b);
+    }
+  } catch (e) { songInfo.textContent = e.name === 'AbortError' ? 'Выбор отменён.' : 'Нет доступа. Нажмите «Сменить папку».'; }
+}
+$('#openSongs').onclick = () => browseSongs();
+$('#changeFolder').onclick = () => browseSongs(true);
+$('#closeSongs').onclick = () => recordings.close();
+recordings.onclose = () => { stopPreview(); songList.replaceChildren(); };
+$('#openVideo').onchange = e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (file) { recordings.showModal(); $('#changeFolder').hidden = true; previewSong(file); }
+};
+
+async function saveSong(file, status) {
   const manual = 'Перенесите скачанный файл из Загрузок в «Песни матушки Натальи».';
   if (!window.showDirectoryPicker) return status(manual);
   try {
-    let dir = songFolder;
-    const mode = 'readwrite';
-    if (!dir || change) {
-      dir = await window.showDirectoryPicker({id:'songs', mode});
-      if (dir.name !== 'Песни матушки Натальи' &&
-          !confirm('Сохранять видео в «' + dir.name + '»? Проверьте, что эта папка подключена к Syncthing.')) return;
-      songFolder = dir;
-      rememberFolder(dir).catch(() => {});
-    } else if (await dir.requestPermission({mode}) !== 'granted') {
-      return status('Нет доступа. Выберите папку заново или нажмите «Скачать».');
-    }
+    const dir = await songDirectory();
     status('Сохраняю оригинал…');
     let name = file.name;
     for (let n = 2; ; n++) {
@@ -1300,21 +1366,20 @@ function offerFile(box, file, report, compress, small) {
   }
   if (video) {
     a.textContent += ' · ' + (file.size / 1048576).toFixed(1) + ' МБ';
-    const save = async change => {
+    const save = async () => {
       if (!window.showDirectoryPicker) a.click();
       const buttons = row.querySelectorAll('button');
       buttons.forEach(b => b.disabled = true);
-      try { await saveSong(file, change, status); }
+      try { await saveSong(file, status); }
       finally { buttons.forEach(b => b.disabled = false); }
     };
-    if (!small) button('📁 В Обмен', () => save(false));
-    if (!small && window.showDirectoryPicker) button('Выбрать папку', () => save(true));
-    status(window.showDirectoryPicker ? 'В Обмен — оригинал в папку «Песни матушки Натальи».' : 'Если браузер не даёт выбрать папку, скачайте видео и перенесите его вручную.');
+    if (!small) button('📱 На телефон', save);
+    status(window.showDirectoryPicker ? 'На телефон — оригинал в папку «Песни матушки Натальи».' : 'Если браузер не даёт выбрать папку, скачайте видео и перенесите его вручную.');
   }
   if (small) status('Уменьшенная копия. Нажмите «Отправить».');
   if (small && large) status('Копия всё ещё больше 50 МБ. Скачайте её и отправьте из «Файлов».');
   else if (large && /Android/i.test(navigator.userAgent) && compress) {
-    status('Больше 50 МБ. Для Syncthing нажмите «В Обмен». Для мессенджера можно заново собрать видео из текущего проекта.');
+    status('Больше 50 МБ. Для Syncthing нажмите «На телефон». Для мессенджера можно заново собрать видео из текущего проекта.');
     const copy = document.createElement('div'); box.append(copy);
     button('Сжать и отправить', () => compress(copy));
   } else if (navigator.share && navigator.canShare?.({ files: [file] })) {
